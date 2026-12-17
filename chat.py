@@ -53,10 +53,15 @@ def load_model_and_tokenizer(device):
         repo_id=REPO_ID,
         apply_chat_template=False,  # chat.py builds the multi-turn prompt directly
     )
+    cfg = dict(QWEN3_CONFIG_06_B)
+    if device.type == "cpu":
+        cfg["dtype"] = torch.float32
+    elif device.type == "cuda" and not torch.cuda.is_bf16_supported():
+        cfg["dtype"] = torch.float16
 
-    model = Qwen3Model(QWEN3_CONFIG_06_B)
+    model = Qwen3Model(cfg)
     weights_dict = load_file(WEIGHTS_PATH)
-    load_weights_into_qwen(model, QWEN3_CONFIG_06_B, weights_dict)
+    load_weights_into_qwen(model, cfg, weights_dict)
     del weights_dict
 
     model.to(device)

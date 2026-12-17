@@ -228,6 +228,8 @@ def main() -> None:
     cfg = dict(QWEN3_06B_CONFIG)
     if device.type == "cpu":
         cfg["dtype"] = torch.float32
+    elif device.type == "cuda" and not torch.cuda.is_bf16_supported():
+        cfg["dtype"] = torch.float16
 
     model_dir = None if args.no_weights else resolve_model_dir(args.model_dir)
 
